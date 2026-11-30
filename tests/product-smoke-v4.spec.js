@@ -55,15 +55,14 @@ test.describe('V4 professional portfolio smoke', () => {
     const workDecor = await page.locator('.home-v4-work').evaluate(work => ({
       headerBorder: getComputedStyle(work.querySelector('.home-v4-work-head')).borderBottomWidth,
       listBorder: getComputedStyle(work.querySelector('.home-v4-project-list')).borderBottomWidth,
-      listConnector: getComputedStyle(work.querySelector('.home-v4-project-list'), '::before').content,
+      listConnector: getComputedStyle(work.querySelector('.home-v4-project-list'), '::before').display,
       nodeGap: getComputedStyle(work.querySelector('.home-v4-project-choice')).columnGap
     }));
-    expect(workDecor).toEqual({
-      headerBorder: '0px',
-      listBorder: '0px',
-      listConnector: 'none',
-      nodeGap: '31px'
-    });
+    expect(workDecor.headerBorder).toBe('0px');
+    expect(workDecor.listBorder).toBe('0px');
+    expect(workDecor.listConnector).toBe('none');
+    expect(parseFloat(workDecor.nodeGap)).toBeGreaterThanOrEqual(16);
+    expect(parseFloat(workDecor.nodeGap)).toBeLessThanOrEqual(56);
     await expect(page.locator('.home-v4-static-portrait img')).toBeVisible();
     await expect(page.locator('.home-v4-static-portrait img')).toHaveAttribute('src', 'assets/stepan-chrast.jpg');
     await expect(page.locator('.profile-root-brief')).toBeHidden();

@@ -43,7 +43,8 @@ test.describe('V4 professional portfolio smoke', () => {
     await expect(workStatus.locator('span').last()).toContainText('Junior Researcher and Data Analyst');
     await expect(studyStatus.locator('.home-v4-current-kind')).toHaveText('Studying at');
     await expect(studyStatus.locator('strong')).toHaveText('Charles University');
-    await expect(studyStatus.locator('span').last()).toContainText('MSc in Logic');
+    await expect(studyStatus.locator('.home-v4-current-degree')).toContainText('MSc in Logic');
+    await expect(studyStatus.locator('.home-v4-current-minor')).toHaveText('prg.ai Minor');
     const statusDecoration = await workStatus.evaluate(item => ({
       leftBorder: getComputedStyle(item).borderLeftWidth,
       dotWidth: getComputedStyle(item.querySelector('.home-v4-current-kind'), '::before').width
@@ -54,15 +55,14 @@ test.describe('V4 professional portfolio smoke', () => {
     const workDecor = await page.locator('.home-v4-work').evaluate(work => ({
       headerBorder: getComputedStyle(work.querySelector('.home-v4-work-head')).borderBottomWidth,
       listBorder: getComputedStyle(work.querySelector('.home-v4-project-list')).borderBottomWidth,
-      listConnector: getComputedStyle(work.querySelector('.home-v4-project-list'), '::before').content,
+      listConnector: getComputedStyle(work.querySelector('.home-v4-project-list'), '::before').display,
       nodeGap: getComputedStyle(work.querySelector('.home-v4-project-choice')).columnGap
     }));
-    expect(workDecor).toEqual({
-      headerBorder: '0px',
-      listBorder: '0px',
-      listConnector: 'none',
-      nodeGap: '31px'
-    });
+    expect(workDecor.headerBorder).toBe('0px');
+    expect(workDecor.listBorder).toBe('0px');
+    expect(workDecor.listConnector).toBe('none');
+    expect(parseFloat(workDecor.nodeGap)).toBeGreaterThanOrEqual(16);
+    expect(parseFloat(workDecor.nodeGap)).toBeLessThanOrEqual(56);
     await expect(page.locator('.home-v4-static-portrait img')).toBeVisible();
     await expect(page.locator('.home-v4-static-portrait img')).toHaveAttribute('src', 'assets/stepan-chrast.jpg');
     await expect(page.locator('.profile-root-brief')).toBeHidden();

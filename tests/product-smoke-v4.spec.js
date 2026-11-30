@@ -43,7 +43,8 @@ test.describe('V4 professional portfolio smoke', () => {
     await expect(workStatus.locator('span').last()).toContainText('Junior Researcher and Data Analyst');
     await expect(studyStatus.locator('.home-v4-current-kind')).toHaveText('Studying at');
     await expect(studyStatus.locator('strong')).toHaveText('Charles University');
-    await expect(studyStatus.locator('span').last()).toContainText('MSc in Logic');
+    await expect(studyStatus.locator('.home-v4-current-degree')).toContainText('MSc in Logic');
+    await expect(studyStatus.locator('.home-v4-current-minor')).toHaveText('prg.ai Minor');
     const statusDecoration = await workStatus.evaluate(item => ({
       leftBorder: getComputedStyle(item).borderLeftWidth,
       dotWidth: getComputedStyle(item.querySelector('.home-v4-current-kind'), '::before').width

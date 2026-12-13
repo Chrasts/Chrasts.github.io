@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="color-scheme" content="dark">
+  <title>Cosmic View v0.1 | Portfolio preview</title>
+  <style>
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:#02050e;color:#d9ecfb;font:12px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+    .preview-header{height:43px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;background:#061322;border-bottom:1px solid #24415a}
+    .preview-header strong{font-size:12px;letter-spacing:.025em}
+    .preview-header small{color:#91bad5;font-size:10px}
+    .preview-header nav{display:flex;gap:16px;flex-shrink:0}
+    .preview-header a{color:#c3e6fa;text-decoration:none}
+    .preview-header a:hover{text-decoration:underline}
+    iframe{width:100%;height:calc(100dvh - 43px);border:0;display:block;visibility:hidden;background:#02050e}
+    #preview-status{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:90vw;text-align:center;color:#b8d5e7;font-size:14px}
+    @media(max-width:600px){.preview-header{padding:0 8px;gap:8px}.preview-header small{display:none}.preview-header nav{gap:9px}}
+  </style>
+</head>
+<body>
+  <header class="preview-header">
+    <div><strong>Cosmic View v0.1</strong> <small>Experimental preview. Production homepage is unchanged.</small></div>
+    <nav aria-label="Preview controls">
+      <a href="https://github.com/Chrasts/Chrasts.github.io/pull/49" target="_blank" rel="noopener noreferrer">Source / PR</a>
+      <a href="/">Exit preview</a>
+    </nav>
+  </header>
+  <div id="preview-status" role="status">Loading the experimental cosmic renderer…</div>
+  <iframe id="preview-portfolio" title="Interactive Cosmic View of the portfolio" loading="eager"></iframe>
+  <script>
+    (() => {
+      const frame = document.getElementById('preview-portfolio');
+      const status = document.getElementById('preview-status');
+      const previewVersion = '20261130a';
+      const fail = reason => {
+        status.textContent = reason + ' Open the Source / PR link for the implementation.';
+        frame.style.visibility = 'visible';
+      };
+      // The iframe is same-origin: reuses production content and dynamically
+      // activates only the isolated experimental renderer from this directory.
+      frame.addEventListener('load', () => {
+        try {
+          const doc = frame.contentDocument;
+          const win = frame.contentWindow;
+          if (!doc || !win || !doc.querySelector('.site-header')) {
+            fail('Preview could not access the current portfolio shell.');
+            return;
+          }
+          const stylesheet = doc.createElement('link');
+          stylesheet.rel = 'stylesheet';
+          stylesheet.href = '/cosmic-preview/cosmic-view.css?v=' + previewVersion;
+          doc.head.appendChild(stylesheet);
+          const script = doc.createElement('script');
+          script.src = '/cosmic-preview/cosmic-view.js?v=' + previewVersion;
+          script.onload = () => {
+            if (!win.ProfileCosmicView?.setMode) {
+              fail('The renderer did not initialise.');
+              return;
+            }
+            win.ProfileCosmicView.setMode('cosmic');
+            frame.style.visibility = 'visible';
+            status.hidden = true;
+          };
+          script.onerror = () => fail('The preview renderer script could not be loaded.');
+          doc.body.appendChild(script);
+          win.addEventListener('hashchange', () => {
+            const hash = win.location.hash;
+            if (hash && location.hash !== hash) history.replaceState(null, '', location.pathname + hash);
+          });
+        } catch (error) {
+          fail('The preview failed to initialise: ' + (error?.message || 'Unknown error.'));
+        }
+      }, {once:true});
+      const initial = /^#[\w/-]+$/.test(location.hash) ? location.hash : '#atlas';
+      frame.src = '/' + initial;
+    })();
+  </script>
+</body>
+</html>
